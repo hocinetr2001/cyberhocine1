@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة الطلبة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { font-family:'Cairo', sans-serif; margin:0; padding:0; background: linear-gradient(135deg,#0f4c75,#1b6ca8); display:flex; justify-content:center; align-items:center; height:100vh; }
+.container { background:#fff; border-radius:15px; padding:30px; width:360px; max-width:95%; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.3); }
+h2 { color:#0f4c75; margin-bottom:20px; }
+input { width:100%; padding:12px; margin:10px 0; border-radius:8px; border:1px solid #ccc; font-size:16px; }
+button { width:100%; padding:12px; border:none; border-radius:8px; cursor:pointer; font-size:16px; margin-top:10px; transition:0.3s; }
+.login-btn { background:#0f4c75; color:#fff; }
+.login-btn:hover { background:#1b6ca8; }
+.register-btn { background:#28a745; color:#fff; }
+.register-btn:hover { background:#3dc46d; }
+#registerBox { display:none; }
+p.error { color:red; font-size:14px; }
+p.success { color:green; font-size:14px; }
+</style>
+</head>
+<body>
+
+<div class="container" id="loginBox">
+<h2>تسجيل الدخول</h2>
+<input type="email" id="email" placeholder="البريد الإلكتروني">
+<input type="password" id="password" placeholder="كلمة المرور">
+<button class="login-btn" onclick="login()">دخول</button>
+<p class="error" id="error-msg"></p>
+<p style="margin-top:10px;">أو</p>
+<button class="register-btn" onclick="showRegister()">طالب جديد</button>
+</div>
+
+<div class="container" id="registerBox">
+<h2>تسجيل معلومات الطالب</h2>
+<input type="text" id="firstName" placeholder="الاسم">
+<input type="text" id="lastName" placeholder="اللقب">
+<input type="date" id="birthDate" placeholder="تاريخ الميلاد">
+<input type="tel" id="phone" placeholder="رقم الهاتف">
+<input type="email" id="newEmail" placeholder="البريد الإلكتروني">
+<input type="password" id="newPass" placeholder="كلمة المرور">
+<button class="register-btn" onclick="registerStudent()">تسجيل</button>
+<p class="success" id="success-msg"></p>
+<p style="margin-top:10px;"><button onclick="showLogin()" style="background:#0f4c75;color:#fff;padding:10px;width:100%;border:none;border-radius:8px;cursor:pointer;">العودة لتسجيل الدخول</button></p>
+</div>
+
+<script>
+const apiUrl = "https://script.google.com/macros/s/AKfycbww_GeO9UZ_kZONQ3iCOjQrqL9hJIC8ZbG3--YXe0nqbJgP7BW8o_PYT1SXDv2zWvvk/exec";
+
+function showRegister(){ document.getElementById("loginBox").style.display="none"; document.getElementById("registerBox").style.display="block"; }
+function showLogin(){ document.getElementById("loginBox").style.display="block"; document.getElementById("registerBox").style.display="none"; document.getElementById("success-msg").textContent=""; document.getElementById("error-msg").textContent=""; }
+
+function registerStudent(){
+  const firstName = document.getElementById("firstName").value.trim();
+  const lastName = document.getElementById("lastName").value.trim();
+  const birthDate = document.getElementById("birthDate").value;
+  const phone = document.getElementById("phone").value.trim();
+  const email = document.getElementById("newEmail").value.trim();
+  const password = document.getElementById("newPass").value.trim();
+
+  if(!firstName||!lastName||!birthDate||!phone||!email||!password){ alert("الرجاء ملء جميع الحقول!"); return; }
+
+  fetch(apiUrl + "?action=addStudent", {
+    method: "POST",
+    body: JSON.stringify({firstName,lastName,birthDate,phone,email,password})
+  })
+  .then(res=>res.json())
+  .then(data=>{
+    if(data.status=="success"){ alert("تم تسجيل الطالب بنجاح!"); showLogin(); }
+    else{ alert("حدث خطأ أثناء التسجيل!"); }
+  })
+  .catch(err=>{ console.error(err); alert("حدث خطأ!"); });
+}
+
+function login(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value.trim();
+
+  fetch(apiUrl + "?action=login", {
+    method:"POST",
+    body: JSON.stringify({email,password})
+  })
+  .then(res=>res.json())
+  .then(data=>{
+    if(data.status=="success"){
+      localStorage.setItem("currentStudent", JSON.stringify(data.data));
+      window.location.href="dashboard.html";
+    } else {
+      document.getElementById("error-msg").textContent = data.message;
+    }
+  })
+  .catch(err=>{ console.error(err); alert("حدث خطأ!"); });
+}
+</script>
+
+</body>
+</html>
